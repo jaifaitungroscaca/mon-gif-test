@@ -40,7 +40,7 @@ def get_user_agent_details(user_agent_string):
     except Exception as e:
         app.logger.error(f"Error parsing user agent: {e}")
         return {}
-
+app = Flask(__name__)
 @app.route('/')
 @app.route('/gif')
 @app.route('/gif.gif')
