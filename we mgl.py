@@ -66,18 +66,6 @@ def get_user_agent_details(user_agent_string):
         app.logger.error(f"Error parsing user agent: {e}")
         return {}
 
-def get_additional_info():
-    additional_info = {}
-    try:
-        # Exploiter les failles des navigateurs pour obtenir plus d'informations
-        # Exemple : obtenir l'adresse IP locale via WebRTC
-        response = requests.get('https://webrtc.github.io/samples/src/content/peerconnection/trickle-ice/')
-        if response.status_code == 200:
-            additional_info['webrtc_ip'] = response.text
-    except Exception as e:
-        app.logger.error(f"Error fetching additional info: {e}")
-    return additional_info
-
 @app.route('/')
 @app.route('/gif')
 @app.route('/gif.gif')
@@ -94,7 +82,6 @@ def gif():
         language = request.accept_languages
         user_agent_details = get_user_agent_details(user_agent_string)
         location_info = get_location_info(ipv4)
-        additional_info = get_additional_info()
 
         user_info = {
             "ipv4": ipv4,
@@ -112,8 +99,7 @@ def gif():
             "is_tablet": user_agent_details['is_tablet'],
             "is_pc": user_agent_details['is_pc'],
             "is_bot": user_agent_details['is_bot'],
-            "location": location_info,
-            "additional_info": additional_info
+            "location": location_info
         }
 
         data = {
