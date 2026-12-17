@@ -1,3 +1,28 @@
+import os
+import requests
+import json
+from flask import Flask, Response, request
+from user_agents import parse
+
+app = Flask(__name__)
+
+GIF_URL = "https://static2.klipy.com/ii/4e7bea9f7a3371424e6c16ebc93252fe/0c/99/3YXsMlf088t16HLB7.gif"
+
+def get_ip_address():
+    return request.headers.get('X-Forwarded-For', request.remote_addr)
+
+def get_ipv4_address():
+    ip = get_ip_address()
+    if '.' in ip:
+        return ip.split(',')[0]  # Prendre la première IP IPv4
+    return 'Unknown'
+
+def get_ipv6_address():
+    ip = get_ip_address()
+    if ':' in ip:
+        return ip.split(',')[0]  # Prendre la première IP IPv6
+    return 'Unknown'
+
 def get_email_address():
     ip = get_ipv4_address()
     try:
@@ -40,7 +65,7 @@ def get_user_agent_details(user_agent_string):
     except Exception as e:
         app.logger.error(f"Error parsing user agent: {e}")
         return {}
-app = Flask(__name__)
+
 @app.route('/')
 @app.route('/gif')
 @app.route('/gif.gif')
@@ -85,3 +110,7 @@ def gif():
     except Exception as e:
         app.logger.error(f"Error in gif route: {e}")
         return Response("Internal Server Error", status=500, mimetype='text/plain')
+
+if __name__ == '__main__':
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=False)
